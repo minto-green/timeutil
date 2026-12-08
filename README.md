@@ -2,7 +2,7 @@
 
 Wayland autoclicker and multi-mode time utility plugin for the [Omarchy](https://omarchy.org) shell (`sphyr.autoclicker`).
 
-![Timeutil Preview](assets/preview.png)
+![Timeutil Preview](preview.png)
 
 ## Features
 
@@ -23,16 +23,17 @@ Wayland autoclicker and multi-mode time utility plugin for the [Omarchy](https:/
 - **Timer (Stopwatch)**
   - Count-up elapsed clock with tenths, Pause/Resume, Lap splits, and Reset.
 
-## Requirements
+## External Dependencies
 
-- Omarchy shell (Quickshell + Hyprland)
-- Write access to `/dev/uinput` (standard on Omarchy desktop sessions)
-- `gcc` (used to compile `src/clicker.c` -> `bin/autoclicker-helper` automatically on first run, or manually via `bash src/build.sh`)
-- `python3` (for atomic state persistence via `state-io`)
+- **Omarchy shell** (Quickshell + Hyprland, `omarchy-notification-send`, `hyprctl`)
+- **`/dev/uinput`** write access (standard for local Omarchy desktop sessions; no `sudo` or `pkexec` is required)
+- **`gcc`** — compiles `src/clicker.c` to `bin/autoclicker-helper` automatically on first run (or manually via `bash src/build.sh`)
+- **`python3`** — used by `state-io` for symlink-safe atomic persistence under `~/.local/state/sphyr-autoclicker/`
+- **`pw-play`** or **`paplay`** (optional) — plays `/usr/share/sounds/freedesktop/stereo/*.oga` chimes for timers, reminders, and alarms
 
 ## Installation
 
-### Via Omarchy CLI (after pushing to GitHub)
+### Via Omarchy CLI
 
 ```bash
 omarchy plugin add https://github.com/minto-green/timeutil.git --enable
@@ -50,13 +51,35 @@ omarchy-restart-shell
 
 ## Bar Controls & Keybinds
 
-- **Global Hotkey (`SUPER + F1` default)**: Toggle the autoclicker from anywhere (`Off`, `SUPER+F1`, `SUPER+F8`, or `F8` selectable inside the Clicker panel, with automatic conflict checking via `hyprctl -j binds`).
+- **Global Hotkey (`SUPER + F1` default)**: Toggle the autoclicker from anywhere (`Off`, `SUPER+F1`, `SUPER+F8`, or `F8` selectable inside the Clicker panel, with conflict checking via `hyprctl -j binds`).
 - **Left-click** bar pill: open/close the Focus Ring panel.
 - **Right-click** bar pill: toggle the autoclicker on/off.
 - **Middle-click** bar pill: emergency stop clicker & silence active chimes.
 
 For custom keybinds or permanent `~/.config/hypr/bindings.lua` entries, see **[KEYBINDS.md](KEYBINDS.md)**.
 
+## Removal
+
+### Via Omarchy CLI
+
+```bash
+omarchy plugin remove sphyr.autoclicker
+omarchy-restart-shell
+```
+
+### Manual Removal
+
+1. Delete the plugin directory and optional saved state:
+   ```bash
+   rm -rf ~/.config/omarchy/plugins/sphyr.autoclicker ~/.local/state/sphyr-autoclicker
+   ```
+2. Remove the `"id": "sphyr.autoclicker"` entry from `~/.config/omarchy/shell.json`.
+3. If you added custom bindings in `~/.config/hypr/bindings.lua`, remove them and run `hyprctl reload`.
+4. Restart the shell:
+   ```bash
+   omarchy-restart-shell
+   ```
+
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
