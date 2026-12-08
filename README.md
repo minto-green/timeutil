@@ -55,9 +55,7 @@ omarchy-restart-shell
 - **Right-click** bar pill: toggle the autoclicker on/off.
 - **Middle-click** bar pill: emergency stop clicker & silence active chimes.
 
-For custom keybinds or permanent `~/.config/hypr/bindings.lua` entries, see **[KEYBINDS.md](KEYBINDS.md)** or paste this prompt to your AI coding agent after installing:
-
-> Read `~/.config/omarchy/plugins/sphyr.autoclicker/KEYBINDS.md` and customize my Hyprland keybind for Timeutil.
+For custom keybinds or permanent `~/.config/hypr/bindings.lua` entries, see **[KEYBINDS.md](KEYBINDS.md)**.
 
 ## License
 
