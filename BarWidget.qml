@@ -33,21 +33,21 @@ BarWidget {
   readonly property string clickerPhase: ready ? svc.clickerPhase : "idle"
   readonly property bool clickerActive: ready ? svc.clickerActive : false
   readonly property int clickCount: ready ? svc.clickCount : 0
-  readonly property string rateMode: ready ? svc.rateMode : "cps"
+  readonly property string rateMode: ready ? svc.rateMode : "interval"
   readonly property int cps: ready ? svc.cps : 10
-  readonly property int intervalValue: ready ? svc.intervalValue : 500
-  readonly property string intervalUnit: ready ? svc.intervalUnit : "ms"
+  readonly property int intervalValue: ready ? svc.intervalValue : 1
+  readonly property string intervalUnit: ready ? svc.intervalUnit : "s"
   readonly property string mouseButton: ready ? svc.mouseButton : "left"
   readonly property bool doubleClick: ready ? svc.doubleClick : false
   readonly property string stopMode: ready ? svc.stopMode : "infinite"
   readonly property int maxClicks: ready ? svc.maxClicks : 500
-  readonly property int delaySeconds: ready ? svc.delaySeconds : 0
+  readonly property int delaySeconds: ready ? svc.delaySeconds : 3
   readonly property real delayRemainingMs: ready ? svc.delayRemainingMs : 0
   readonly property string positionMode: ready ? svc.positionMode : "cursor"
   readonly property int fixedX: ready ? svc.fixedX : 0
   readonly property int fixedY: ready ? svc.fixedY : 0
   readonly property int pickCountdown: ready ? svc.pickCountdown : 0
-  readonly property string rateSummary: ready ? svc.rateSummary : "10 CPS"
+  readonly property string rateSummary: ready ? svc.rateSummary : "1s"
 
   readonly property bool countdownRunning: ready ? svc.countdownRunning : false
   readonly property bool countdownPaused: ready ? svc.countdownPaused : false
@@ -622,7 +622,11 @@ BarWidget {
                   accent: root.accent
                   bordered: true
                   selected: root.clickerActive
-                  onClicked: if (root.ready) root.svc.toggleClicker()
+                  onClicked: {
+                    if (!root.ready) return
+                    if (root.clickerActive) root.svc.stopClicker()
+                    else root.svc.startClickerFromUi()
+                  }
                 }
                 Button {
                   visible: root.activeMode === "clicker" && !root.clickerActive && root.clickCount > 0

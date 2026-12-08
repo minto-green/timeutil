@@ -56,15 +56,16 @@ Item {
   property string pendingHelperCmd: ""
 
   property string clickerPhase: "idle" // idle | delay | clicking
-  property string rateMode: "cps"      // cps | interval
+  property string rateMode: "interval" // cps | interval
   property int cps: 10
-  property int intervalValue: 500
-  property string intervalUnit: "ms"   // ms | s | m | h
+  property int intervalValue: 1
+  property string intervalUnit: "s"    // ms | s | m | h
   property string mouseButton: "left"  // left | right | middle
   property bool doubleClick: false
   property string stopMode: "infinite" // infinite | count | countdown
   property int maxClicks: 500
-  property int delaySeconds: 0
+  property int delaySeconds: 3
+  property real delayPlannedMs: 0
   property real delayRemainingMs: 0
   property int clickCount: 0
   property real clickStartedAt: 0
@@ -78,8 +79,8 @@ Item {
   readonly property string rateSummary: M.formatRateSummary(rateMode, cps, intervalValue, intervalUnit)
   readonly property bool clickerActive: clickerPhase !== "idle"
   readonly property real clickerProgress: {
-    if (clickerPhase === "delay" && delaySeconds > 0) {
-      return Math.min(1, Math.max(0, 1 - delayRemainingMs / (delaySeconds * 1000)))
+    if (clickerPhase === "delay" && delayPlannedMs > 0) {
+      return Math.min(1, Math.max(0, 1 - delayRemainingMs / delayPlannedMs))
     }
     if (clickerPhase === "clicking" && stopMode === "count" && maxClicks > 0) {
       return Math.min(1, Math.max(0, clickCount / maxClicks))
@@ -178,7 +179,7 @@ Item {
     }
   }
 
-  function startClicker() {
+  function startClicker(minDelayMs) {
     if (!helperAvailable) {
       helperCheckProc.running = true
       return
@@ -194,11 +195,15 @@ Item {
     var interval = effectiveIntervalMs
     var maxN = stopMode === "count" ? Math.max(1, maxClicks) : 0
     var delayMs = Math.max(0, delaySeconds) * 1000
+    if (minDelayMs !== undefined && Number(minDelayMs) > delayMs) {
+      delayMs = Math.round(Number(minDelayMs))
+    }
     var dbl = doubleClick ? 1 : 0
     clickCount = 0
     clickElapsedMs = 0
     clickStartedAt = now()
     clickerPhase = delayMs > 0 ? "delay" : "clicking"
+    delayPlannedMs = delayMs
     delayRemainingMs = delayMs
 
     var cmd = "START " + interval + " " + mouseButton + " " + dbl + " " + maxN + " " + delayMs
@@ -211,6 +216,12 @@ Item {
     persist()
   }
 
+  // Starting from the panel UI enforces a brief grace delay when delaySeconds == 0
+  // so clicking the Start button never immediately clicks Stop under the cursor.
+  function startClickerFromUi() {
+    startClicker(2000)
+  }
+
   function stopClicker() {
     delayedFixedStart.stop()
     if (helperProc.running && helperReady) {
@@ -221,6 +232,7 @@ Item {
     }
     if (clickerPhase !== "idle") {
       clickerPhase = "idle"
+      delayPlannedMs = 0
       delayRemainingMs = 0
     }
   }

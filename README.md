@@ -7,10 +7,11 @@ Wayland autoclicker and multi-mode time utility plugin for the [Omarchy](https:/
 ## Features
 
 - **Autoclicker (`uinput` native C helper)**
-  - **1–100 CPS** or custom **Interval** (`ms`, `s`, `m`, `h`) driven by `timerfd_create(CLOCK_MONOTONIC)` + `poll()`.
+  - Defaults to **1s Interval** (switchable between **Interval** in `ms`, `s`, `m`, `h` and **1–100 CPS**) driven by `timerfd_create(CLOCK_MONOTONIC)` + `poll()`.
   - **Left / Right / Middle** mouse buttons and **Single / Double** click modes.
   - **Stop Conditions**: `Infinite`, `Click Limit` (after N clicks), or `On Countdown` (linked to the Countdown timer).
-  - **Start Delay** countdown and **Follow Cursor** or **Fixed `(X, Y)`** coordinates (`Pick (3s)` via `hyprctl cursorpos`).
+  - **Start Delay** (defaults to `3s`; pressing **Start** in the UI automatically enforces at least a `2s` grace delay so you never accidentally click `Stop` under your cursor).
+  - **Follow Cursor** or **Fixed `(X, Y)`** coordinates (`Pick (3s)` via `hyprctl cursorpos`).
   - **Safety**: Automatically stops clicking when the session locks (`shell.sessionLocked`) and guarantees button release on `STOP` / `SIGTERM` / shell reload.
 - **Countdown**
   - `Hours` / `Minutes` / `Seconds` steppers + quick presets (`30s`, `1m`, `5m`, `15m`, `30m`, `1h`).
@@ -47,22 +48,15 @@ omarchy plugin enable sphyr.autoclicker --section center
 omarchy-restart-shell
 ```
 
-## Bar Controls & Custom Keybinds
+## Bar Controls & Keybinds
 
 - **Left-click** bar pill: open/close the Focus Ring panel.
 - **Right-click** bar pill: toggle the autoclicker on/off.
 - **Middle-click** bar pill: emergency stop clicker & silence active chimes.
 
-You can bind any custom global shortcut in `~/.config/hypr/bindings.lua` using the exposed IPC endpoints:
+Plugins cannot ship global Hyprland hotkeys directly. See **[KEYBINDS.md](KEYBINDS.md)** for manual `~/.config/hypr/bindings.lua` setup **or** copy this prompt to your AI coding agent after installing:
 
-```lua
-o.bind("SUPER + ALT + C", "Timeutil toggle clicker", "omarchy-shell sphyr-autoclicker toggle")
-o.bind("SUPER + ALT + X", "Timeutil emergency stop", "omarchy-shell sphyr-autoclicker stop")
-```
-
-### Available IPC Methods (`omarchy-shell sphyr-autoclicker <method>`)
-
-`status`, `toggle`, `start`, `stop`, `clickOnce`, `startCountdown [seconds]`, `pauseCountdown`, `stopCountdown`, `startReminder`, `stopReminder`, `toggleStopwatch`, `resetStopwatch`, `alarmsList`, `addAlarm <hour> <min> <label>`, `toggleAlarm <id>`, `deleteAlarm <id>`, `stopChime`.
+> Read `~/.config/omarchy/plugins/sphyr.autoclicker/KEYBINDS.md` and add a global Hyprland keybind to toggle and stop Timeutil.
 
 ## License
 

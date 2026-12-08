@@ -126,15 +126,15 @@ function config(entry) {
 function defaultState() {
   return {
     version: 1,
-    rateMode: "cps",
+    rateMode: "interval",
     cps: 10,
-    intervalValue: 500,
-    intervalUnit: "ms",
+    intervalValue: 1,
+    intervalUnit: "s",
     mouseButton: "left",
     doubleClick: false,
     stopMode: "infinite",
     maxClicks: 500,
-    delaySeconds: 0,
+    delaySeconds: 3,
     positionMode: "cursor",
     fixedX: 0,
     fixedY: 0,
@@ -230,15 +230,15 @@ function parseState(raw) {
   }
   if (!obj || typeof obj !== "object") return d
 
-  d.rateMode = obj.rateMode === "interval" ? "interval" : "cps"
+  d.rateMode = obj.rateMode === "cps" ? "cps" : "interval"
   d.cps = clampInt(obj.cps, 1, 100, 10)
-  d.intervalValue = clampInt(obj.intervalValue, 1, 999999, 500)
-  d.intervalUnit = ["ms", "s", "m", "h"].indexOf(obj.intervalUnit) >= 0 ? obj.intervalUnit : "ms"
+  d.intervalValue = clampInt(obj.intervalValue, 1, 999999, 1)
+  d.intervalUnit = ["ms", "s", "m", "h"].indexOf(obj.intervalUnit) >= 0 ? obj.intervalUnit : "s"
   d.mouseButton = ["left", "right", "middle"].indexOf(obj.mouseButton) >= 0 ? obj.mouseButton : "left"
   d.doubleClick = !!obj.doubleClick
   d.stopMode = ["infinite", "count", "countdown"].indexOf(obj.stopMode) >= 0 ? obj.stopMode : "infinite"
   d.maxClicks = clampInt(obj.maxClicks, 1, 1000000, 500)
-  d.delaySeconds = clampInt(obj.delaySeconds, 0, 3600, 0)
+  d.delaySeconds = clampInt(obj.delaySeconds, 0, 3600, 3)
   d.positionMode = obj.positionMode === "fixed" ? "fixed" : "cursor"
   d.fixedX = clampInt(obj.fixedX, 0, 32768, 0)
   d.fixedY = clampInt(obj.fixedY, 0, 32768, 0)
