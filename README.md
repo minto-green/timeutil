@@ -50,13 +50,14 @@ omarchy-restart-shell
 
 ## Bar Controls & Keybinds
 
+- **Global Hotkey (`SUPER + F1` default)**: Toggle the autoclicker from anywhere (`Off`, `SUPER+F1`, `SUPER+F8`, or `F8` selectable inside the Clicker panel, with automatic conflict checking via `hyprctl -j binds`).
 - **Left-click** bar pill: open/close the Focus Ring panel.
 - **Right-click** bar pill: toggle the autoclicker on/off.
 - **Middle-click** bar pill: emergency stop clicker & silence active chimes.
 
-Plugins cannot ship global Hyprland hotkeys directly. See **[KEYBINDS.md](KEYBINDS.md)** for manual `~/.config/hypr/bindings.lua` setup **or** copy this prompt to your AI coding agent after installing:
+For custom keybinds or permanent `~/.config/hypr/bindings.lua` entries, see **[KEYBINDS.md](KEYBINDS.md)** or paste this prompt to your AI coding agent after installing:
 
-> Read `~/.config/omarchy/plugins/sphyr.autoclicker/KEYBINDS.md` and add a global Hyprland keybind to toggle and stop Timeutil.
+> Read `~/.config/omarchy/plugins/sphyr.autoclicker/KEYBINDS.md` and customize my Hyprland keybind for Timeutil.
 
 ## License
 

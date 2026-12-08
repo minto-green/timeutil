@@ -123,9 +123,26 @@ function config(entry) {
   }
 }
 
+var HOTKEY_MAP = {
+  "off": { combo: "off", label: "Off", modmask: -1, key: "", shortLabel: "IPC\nReady" },
+  "SUPER + F1": { combo: "SUPER + F1", label: "SUPER+F1", modmask: 64, key: "F1", shortLabel: "SUPER\nF1" },
+  "SUPER + F8": { combo: "SUPER + F8", label: "SUPER+F8", modmask: 64, key: "F8", shortLabel: "SUPER\nF8" },
+  "F8": { combo: "F8", label: "F8", modmask: 0, key: "F8", shortLabel: "F8\nKey" }
+}
+
+function normalizeHotkey(combo) {
+  var k = String(combo || "SUPER + F1")
+  return HOTKEY_MAP[k] ? k : "SUPER + F1"
+}
+
+function hotkeyMeta(combo) {
+  return HOTKEY_MAP[normalizeHotkey(combo)]
+}
+
 function defaultState() {
   return {
     version: 1,
+    hotkeyCombo: "SUPER + F1",
     rateMode: "interval",
     cps: 10,
     intervalValue: 1,
@@ -230,6 +247,7 @@ function parseState(raw) {
   }
   if (!obj || typeof obj !== "object") return d
 
+  d.hotkeyCombo = obj.hotkeyCombo !== undefined ? normalizeHotkey(obj.hotkeyCombo) : "SUPER + F1"
   d.rateMode = obj.rateMode === "cps" ? "cps" : "interval"
   d.cps = clampInt(obj.cps, 1, 100, 10)
   d.intervalValue = clampInt(obj.intervalValue, 1, 999999, 1)

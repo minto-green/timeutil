@@ -1,14 +1,16 @@
-# Setting Up Timeutil Keybinds (Hyprland / Omarchy)
+# Timeutil Hotkeys & Custom Keybinds (Hyprland / Omarchy)
 
-Omarchy shell plugins cannot ship global Hyprland keybindings inside a plugin repo, so keybinds are configured locally in your Hyprland user config after installing **Timeutil**.
+Timeutil includes a **built-in global hotkey toggle** (`SUPER + F1` by default, or switch between `Off`, `SUPER+F1`, `SUPER+F8`, and `F8` inside the Clicker panel). On startup, `Service.qml` checks `hyprctl -j binds` for conflicts and registers the shortcut via `hyprctl eval` (`o.bind(...)`), cleanly unbinding it when set to `Off` or unloaded.
+
+If you want a **custom keybind** (or a binding that persists across `hyprctl reload` even before the bar loads), add it to `~/.config/hypr/bindings.lua`.
 
 ---
 
 ## Option 1: Ask Your AI Coding Agent
 
-After installing Timeutil, paste this prompt to your AI agent (Codex, Claude Code, Antigravity, etc.):
+Paste this prompt to your AI agent (Codex, Claude Code, Antigravity, etc.):
 
-> Read `~/.config/omarchy/plugins/sphyr.autoclicker/KEYBINDS.md` (or this repo's `KEYBINDS.md`) and add global Hyprland keybindings for Timeutil in `~/.config/hypr/bindings.lua`. Use `SUPER + ALT + C` to toggle the autoclicker and `SUPER + ALT + X` for emergency stop (or check for conflicts first with `omarchy menu keybindings --print`).
+> Read `~/.config/omarchy/plugins/sphyr.autoclicker/KEYBINDS.md` (or this repo's `KEYBINDS.md`) and set up custom Hyprland keybindings for Timeutil in `~/.config/hypr/bindings.lua` (checking for conflicts first with `omarchy menu keybindings --print`).
 
 ### Instructions for the AI Agent
 
@@ -20,13 +22,10 @@ After installing Timeutil, paste this prompt to your AI agent (Codex, Claude Cod
 3. **Add the bindings** using Omarchy's helper (`o.bind`)—do **not** overwrite existing user overrides:
    ```lua
    -- Timeutil (sphyr.autoclicker)
-   o.bind("SUPER + ALT + C", "Timeutil toggle clicker", "omarchy-shell sphyr-autoclicker toggle")
+   o.bind("SUPER + F1", "Timeutil toggle clicker", "omarchy-shell sphyr-autoclicker toggle")
    o.bind("SUPER + ALT + X", "Timeutil stop clicker", "omarchy-shell sphyr-autoclicker stop")
    ```
-   Optional extra bindings if the user wants them:
-   ```lua
-   o.bind("SUPER + ALT + T", "Timeutil open panel", "omarchy-shell sphyr.autoclicker toggle")
-   ```
+   *(Using `"Timeutil toggle clicker"` as the description lets Timeutil's UI detect your `bindings.lua` entry and display `Active` automatically.)*
 4. **Verify** Hyprland parses the config without errors and confirm the IPC target responds:
    ```bash
    hyprctl reload
@@ -41,13 +40,13 @@ Add these lines to `~/.config/hypr/bindings.lua`:
 
 ```lua
 -- Timeutil (sphyr.autoclicker)
-o.bind("SUPER + ALT + C", "Timeutil toggle clicker", "omarchy-shell sphyr-autoclicker toggle")
+o.bind("SUPER + F1", "Timeutil toggle clicker", "omarchy-shell sphyr-autoclicker toggle")
 o.bind("SUPER + ALT + X", "Timeutil stop clicker", "omarchy-shell sphyr-autoclicker stop")
 ```
 
 *(If your Omarchy installation uses `~/.config/hypr/bindings.conf` instead of Lua:)*
 ```ini
-bindd = SUPER ALT, C, Timeutil toggle clicker, exec, omarchy-shell sphyr-autoclicker toggle
+bindd = SUPER, F1, Timeutil toggle clicker, exec, omarchy-shell sphyr-autoclicker toggle
 bindd = SUPER ALT, X, Timeutil stop clicker, exec, omarchy-shell sphyr-autoclicker stop
 ```
 

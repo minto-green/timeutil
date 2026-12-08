@@ -29,6 +29,9 @@ BarWidget {
   readonly property bool ready: svc !== null && svc !== undefined
   readonly property bool helperAvailable: ready ? svc.helperAvailable : false
   readonly property string helperError: ready ? svc.helperError : ""
+  readonly property string hotkeyCombo: ready ? svc.hotkeyCombo : "SUPER + F1"
+  readonly property string hotkeyStatus: ready ? svc.hotkeyStatus : "idle"
+  readonly property string hotkeyDetail: ready ? svc.hotkeyDetail : ""
 
   readonly property string clickerPhase: ready ? svc.clickerPhase : "idle"
   readonly property bool clickerActive: ready ? svc.clickerActive : false
@@ -401,8 +404,8 @@ BarWidget {
           anchors.bottom: parent.bottom
           anchors.margins: Style.space(8)
           horizontalAlignment: Text.AlignHCenter
-          text: strings.t("rail.hotkey")
-          color: Util.alpha(root.popFg, 0.42)
+          text: M.hotkeyMeta(root.hotkeyCombo).shortLabel
+          color: root.hotkeyStatus === "active" ? root.accent : Util.alpha(root.popFg, 0.42)
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
         }
@@ -1030,6 +1033,56 @@ BarWidget {
                   value: root.fixedY
                   onModified: function(v) { if (root.ready) root.svc.setFixedCoords(root.fixedX, v) }
                 }
+              }
+
+              PanelSeparator { width: parent.width; foreground: root.popFg }
+
+              Item {
+                width: parent.width
+                height: Math.max(hkLbl.implicitHeight, hkStateText.implicitHeight)
+
+                Text {
+                  id: hkLbl
+                  textFormat: Text.PlainText
+                  anchors.left: parent.left
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: strings.t("rail.hotkeyTitle").toUpperCase()
+                  color: Util.alpha(root.popFg, 0.7)
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.caption
+                }
+
+                Text {
+                  id: hkStateText
+                  textFormat: Text.PlainText
+                  anchors.right: parent.right
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: root.hotkeyStatus === "active"
+                    ? strings.t("hotkey.active")
+                    : (root.hotkeyStatus === "conflict" ? (strings.t("hotkey.conflict") + ": " + root.hotkeyDetail) : strings.t("hotkey.off"))
+                  color: root.hotkeyStatus === "active"
+                    ? root.accent
+                    : (root.hotkeyStatus === "conflict" ? Commons.Color.urgent : Util.alpha(root.popFg, 0.5))
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.caption
+                }
+              }
+
+              ButtonGroup {
+                foreground: root.popFg
+                background: root.popBg
+                accent: root.accent
+                fontFamily: root.fontFamily
+                fontSize: Style.font.caption
+                focusable: false
+                value: root.hotkeyCombo
+                options: [
+                  { value: "off", label: strings.t("hotkey.off") },
+                  { value: "SUPER + F1", label: "SUPER+F1" },
+                  { value: "SUPER + F8", label: "SUPER+F8" },
+                  { value: "F8", label: "F8" }
+                ]
+                onChanged: function(v) { if (root.ready) root.svc.setHotkeyCombo(v) }
               }
             }
           }

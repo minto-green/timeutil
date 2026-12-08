@@ -55,6 +55,14 @@ Item {
   property bool helperReady: false
   property string pendingHelperCmd: ""
 
+  property string hotkeyCombo: "SUPER + F1"
+  property string hotkeyStatus: "idle" // idle | active | conflict
+  property string hotkeyDetail: ""
+  property string _boundHotkeyCombo: ""
+  property bool _hotkeyOwnedDynamically: false
+  property string _pendingBindCombo: ""
+  property string _pendingUnbindCombo: ""
+
   property string clickerPhase: "idle" // idle | delay | clicking
   property string rateMode: "interval" // cps | interval
   property int cps: 10
@@ -322,6 +330,66 @@ Item {
     fixedX = M.clampInt(x, 0, 32768, 0)
     fixedY = M.clampInt(y, 0, 32768, 0)
     persist()
+  }
+
+  function setHotkeyCombo(combo) {
+    var next = M.normalizeHotkey(combo)
+    if (next === hotkeyCombo && hotkeyStatus !== "idle") return
+    hotkeyCombo = next
+    persist()
+    syncHotkey()
+  }
+
+  function syncHotkey() {
+    if (_hotkeyOwnedDynamically && _boundHotkeyCombo && _boundHotkeyCombo !== hotkeyCombo) {
+      _pendingUnbindCombo = _boundHotkeyCombo
+      _boundHotkeyCombo = ""
+      _hotkeyOwnedDynamically = false
+      if (!hotkeyUnbindProc.running) hotkeyUnbindProc.running = true
+    }
+    if (hotkeyCombo === "off") {
+      hotkeyStatus = "idle"
+      hotkeyDetail = ""
+      return
+    }
+    if (!hotkeyBindsProc.running) hotkeyBindsProc.running = true
+  }
+
+  function evaluateBindsAndBind(rawJson) {
+    var meta = M.hotkeyMeta(hotkeyCombo)
+    if (!meta || meta.combo === "off") {
+      hotkeyStatus = "idle"
+      hotkeyDetail = ""
+      return
+    }
+    var list = []
+    try {
+      list = JSON.parse(rawJson || "[]")
+    } catch (e) {
+      list = []
+    }
+    if (Array.isArray(list)) {
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i]
+        if (!b || b.mouse) continue
+        var mod = (Number(b.modmask || 0)) & ~2
+        var bKey = String(b.key || "").toUpperCase()
+        if (mod === meta.modmask && bKey === meta.key) {
+          var desc = String(b.description || "")
+          if (desc === "Timeutil toggle clicker") {
+            hotkeyStatus = "active"
+            hotkeyDetail = meta.label
+            _boundHotkeyCombo = meta.combo
+            return
+          }
+          hotkeyStatus = "conflict"
+          hotkeyDetail = M.sanitizePlainText(desc || b.dispatcher || "In use", 40)
+          return
+        }
+      }
+    }
+    _pendingBindCombo = meta.combo
+    if (!hotkeyBindProc.running) hotkeyBindProc.running = true
   }
 
   // ------------------------------------------------------------------ countdown
@@ -744,6 +812,49 @@ Item {
   }
 
   Process {
+    id: hotkeyBindsProc
+    command: ["hyprctl", "-j", "binds"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.evaluateBindsAndBind(text)
+    }
+  }
+
+  Process {
+    id: hotkeyBindProc
+    command: {
+      var c = M.hotkeyMeta(root._pendingBindCombo).combo
+      if (c === "off") return ["true"]
+      return ["hyprctl", "eval", 'o.bind("' + c + '", "Timeutil toggle clicker", "omarchy-shell sphyr-autoclicker toggle")']
+    }
+    onExited: function(code) {
+      var c = root._pendingBindCombo
+      root._pendingBindCombo = ""
+      if (code === 0 && c && c !== "off") {
+        root._boundHotkeyCombo = c
+        root._hotkeyOwnedDynamically = true
+        root.hotkeyStatus = "active"
+        root.hotkeyDetail = M.hotkeyMeta(c).label
+      } else {
+        root.hotkeyStatus = "conflict"
+        root.hotkeyDetail = "Bind failed"
+      }
+    }
+  }
+
+  Process {
+    id: hotkeyUnbindProc
+    command: {
+      var c = M.hotkeyMeta(root._pendingUnbindCombo).combo
+      if (c === "off") return ["true"]
+      return ["hyprctl", "eval", 'hl.unbind("' + c + '")']
+    }
+    onExited: {
+      root._pendingUnbindCombo = ""
+    }
+  }
+
+  Process {
     id: cursorPosProc
     command: ["hyprctl", "cursorpos"]
     stdout: StdioCollector {
@@ -943,6 +1054,7 @@ Item {
     if (hydrated) return
     var s = M.parseState(raw)
     hydrated = true
+    hotkeyCombo = s.hotkeyCombo
     rateMode = s.rateMode
     cps = s.cps
     intervalValue = s.intervalValue
@@ -970,6 +1082,7 @@ Item {
     alarms = M.cloneAlarms(s.alarms)
     alarmsRevision += 1
     alarmTickEpoch += 1
+    syncHotkey()
   }
 
   function enqueueWrite(payload) {
@@ -987,6 +1100,7 @@ Item {
     if (!hydrated) return
     var out = {
       version: 1,
+      hotkeyCombo: hotkeyCombo,
       rateMode: rateMode,
       cps: cps,
       intervalValue: intervalValue,
@@ -1033,6 +1147,9 @@ Item {
     if (helperProc.running && helperReady) {
       helperProc.write("STOP\nQUIT\n")
     }
+    if (_hotkeyOwnedDynamically && _boundHotkeyCombo && _boundHotkeyCombo !== "off") {
+      Quickshell.execDetached(["hyprctl", "eval", 'hl.unbind("' + _boundHotkeyCombo + '")'])
+    }
   }
 
   // ------------------------------------------------------------------ IPC
@@ -1042,6 +1159,9 @@ Item {
       helperChecked: helperChecked,
       helperAvailable: helperAvailable,
       helperError: helperError,
+      hotkeyCombo: hotkeyCombo,
+      hotkeyStatus: hotkeyStatus,
+      hotkeyDetail: hotkeyDetail,
       helperPath: helperPath,
       hydrated: hydrated,
       clickerPhase: clickerPhase,

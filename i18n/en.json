@@ -6,6 +6,10 @@
   "rail.alarm": "Alarm",
   "rail.timer": "Timer",
   "rail.hotkey": "IPC\nReady",
+  "rail.hotkeyTitle": "Global Hotkey (Toggle Clicker)",
+  "hotkey.active": "Active",
+  "hotkey.conflict": "Conflict",
+  "hotkey.off": "Off",
 
   "status.ready": "uinput ready",
   "status.unavailable": "uinput error",
