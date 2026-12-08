@@ -33,6 +33,9 @@ Wayland autoclicker and multi-mode time utility plugin for the [Omarchy](https:/
 
 ## Installation
 
+> [!NOTE]
+> The autoclicker and global hotkey (`SUPER + F1`) **do not work until you enable the plugin** and restart the shell (`omarchy-restart-shell`). If you installed without `--enable` (e.g., from Omaplug), enable **Timeutil** first and run `omarchy-restart-shell` so the background service and `uinput` helper initialize.
+
 ### Via Omarchy CLI
 
 ```bash
