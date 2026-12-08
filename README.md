@@ -12,7 +12,7 @@ Wayland autoclicker and multi-mode time utility plugin for the [Omarchy](https:/
   - **Stop Conditions**: `Infinite`, `Click Limit` (after N clicks), or `On Countdown` (linked to the Countdown timer).
   - **Start Delay** (defaults to `3s`; pressing **Start** in the UI automatically enforces at least a `2s` grace delay so you never accidentally click `Stop` under your cursor).
   - **Follow Cursor** or **Fixed `(X, Y)`** coordinates (`Pick (3s)` via `hyprctl cursorpos`).
-  - **Safety**: Automatically stops clicking when the session locks (`shell.sessionLocked`) and guarantees button release on `STOP` / `SIGTERM` / shell reload.
+  - **Safety**: Automatically stops clicking and rejects synthetic input while the session is locked (`shell.sessionLocked`), with no replay on unlock—see [SAFETY.md](SAFETY.md).
 - **Countdown**
   - `Hours` / `Minutes` / `Seconds` steppers + quick presets (`30s`, `1m`, `5m`, `15m`, `30m`, `1h`).
   - Desktop notification + chime, with optional **On Zero** action (`Notify & Chime only`, `Start Autoclicker`, or `Stop Autoclicker`).
