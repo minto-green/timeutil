@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "sphyr.autoclicker",
+  "name": "Timeutil",
+  "version": "1.0.0",
+  "author": "sphyr",
+  "license": "MIT",
+  "description": "Time utility with Wayland uinput autoclicker, Countdown, Remind Every, Alarms, and Stopwatch modes.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Timeutil",
+    "description": "Time utility with Autoclicker, Countdown, Interval Reminder, Alarms, and Timer modes",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "center",
+    "defaults": {
+      "notify": true,
+      "sound": true,
+      "stopOnLock": true
+    },
+    "schema": [
+      {
+        "key": "notify",
+        "type": "boolean",
+        "label": "Desktop notifications for timers & reminders",
+        "defaultValue": true
+      },
+      {
+        "key": "sound",
+        "type": "boolean",
+        "label": "Chime sound when countdown or reminder fires",
+        "defaultValue": true
+      },
+      {
+        "key": "stopOnLock",
+        "type": "boolean",
+        "label": "Stop autoclicker automatically when session locks",
+        "defaultValue": true
+      }
+    ]
+  }
+}
