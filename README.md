@@ -26,7 +26,7 @@ Wayland autoclicker and multi-mode time utility plugin for the [Omarchy](https:/
 ## External Dependencies
 
 - **Omarchy shell** (Quickshell + Hyprland, `omarchy-notification-send`, `hyprctl`)
-- **`/dev/uinput`** write access (standard for local Omarchy desktop sessions; no `sudo` or `pkexec` is required)
+- **`/dev/uinput`** write access (standard for unprivileged local Omarchy desktop sessions)
 - **`gcc`** — compiles `src/clicker.c` to `bin/autoclicker-helper` automatically on first run (or manually via `bash src/build.sh`)
 - **`python3`** — used by `state-io` for symlink-safe atomic persistence under `~/.local/state/sphyr-autoclicker/`
 - **`pw-play`** or **`paplay`** (optional) — plays `/usr/share/sounds/freedesktop/stereo/*.oga` chimes for timers, reminders, and alarms
@@ -42,11 +42,17 @@ omarchy-restart-shell
 
 ### Manual Local Install
 
+Copy the repository folder to `~/.config/omarchy/plugins/sphyr.autoclicker`, then enable it:
+
 ```bash
-git clone https://github.com/minto-green/timeutil.git ~/.config/omarchy/plugins/sphyr.autoclicker
-bash ~/.config/omarchy/plugins/sphyr.autoclicker/src/build.sh
 omarchy plugin enable sphyr.autoclicker --section center
 omarchy-restart-shell
+```
+
+To pre-compile the native `uinput` helper before first run:
+
+```bash
+bash ~/.config/omarchy/plugins/sphyr.autoclicker/src/build.sh
 ```
 
 ## Bar Controls & Keybinds
