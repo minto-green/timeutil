@@ -170,14 +170,42 @@ Item {
 
   function now() { return Date.now() }
 
+  readonly property bool sessionUnlocked: M.isSessionKnownUnlocked(root.shell)
+
+  function sessionKnownUnlocked() {
+    return M.isSessionKnownUnlocked(root.shell)
+  }
+
+  function clearQueuedInput() {
+    pendingHelperCmd = ""
+    delayedFixedStart.stop()
+    delayedFixedStart.cmd = ""
+    if (pickCountdown > 0) {
+      pickTimer.stop()
+      pickCountdown = 0
+    }
+  }
+
+  function enforceLockGuard() {
+    if (!sessionKnownUnlocked()) {
+      clearQueuedInput()
+      stopClicker()
+    }
+  }
+
   // ------------------------------------------------------------------ helper IPC
 
   function sendHelper(cmdLine) {
-    if (!helperAvailable || !helperPath) return
-    if (helperProc.running && helperReady) {
+    var decision = M.planInputRequest(root.shell, helperReady, helperProc.running)
+    if (!decision.allowed) {
+      clearQueuedInput()
+      return false
+    }
+    if (!helperAvailable || !helperPath) return false
+    if (decision.action === "dispatch_now") {
       helperIdleTimer.stop()
       helperProc.write(cmdLine + "\n")
-      return
+      return true
     }
     pendingHelperCmd = cmdLine
     if (!helperProc.running) {
@@ -185,12 +213,17 @@ Item {
       helperProc.stdinEnabled = true
       helperProc.running = true
     }
+    return true
   }
 
   function startClicker(minDelayMs) {
+    if (!sessionKnownUnlocked()) {
+      clearQueuedInput()
+      return false
+    }
     if (!helperAvailable) {
       helperCheckProc.running = true
-      return
+      return false
     }
     stopChime()
     if (stopMode === "countdown" && !countdownActive) {
@@ -222,21 +255,20 @@ Item {
       sendHelper(cmd)
     }
     persist()
+    return true
   }
 
   // Starting from the panel UI enforces a brief grace delay when delaySeconds == 0
   // so clicking the Start button never immediately clicks Stop under the cursor.
   function startClickerFromUi() {
-    startClicker(2000)
+    return startClicker(2000)
   }
 
   function stopClicker() {
-    delayedFixedStart.stop()
+    clearQueuedInput()
     if (helperProc.running && helperReady) {
       helperProc.write("STOP\n")
       helperIdleTimer.restart()
-    } else {
-      pendingHelperCmd = ""
     }
     if (clickerPhase !== "idle") {
       clickerPhase = "idle"
@@ -257,14 +289,19 @@ Item {
   }
 
   function triggerSingleClick() {
-    if (!helperAvailable) return
+    if (!sessionKnownUnlocked()) {
+      clearQueuedInput()
+      return false
+    }
+    if (!helperAvailable) return false
     if (positionMode === "fixed") {
       Quickshell.execDetached(["hyprctl", "dispatch", "movecursor", String(fixedX), String(fixedY)])
     }
-    sendHelper("CLICK " + mouseButton + " " + (doubleClick ? 1 : 0))
+    return sendHelper("CLICK " + mouseButton + " " + (doubleClick ? 1 : 0))
   }
 
   function startPickCoordinate() {
+    if (!sessionKnownUnlocked()) return
     if (pickCountdown > 0) return
     pickCountdown = 3
     pickTimer.restart()
@@ -781,7 +818,14 @@ Item {
     interval: 25
     repeat: false
     onTriggered: {
-      if (root.clickerActive && cmd) root.sendHelper(cmd)
+      var nextCmd = cmd
+      cmd = ""
+      if (!root.sessionKnownUnlocked() || !root.clickerActive || !nextCmd) {
+        root.clearQueuedInput()
+        if (!root.sessionKnownUnlocked()) root.stopClicker()
+        return
+      }
+      root.sendHelper(nextCmd)
     }
   }
 
@@ -801,6 +845,11 @@ Item {
     interval: 1000
     repeat: true
     onTriggered: {
+      if (!root.sessionKnownUnlocked()) {
+        pickTimer.stop()
+        root.pickCountdown = 0
+        return
+      }
       if (root.pickCountdown > 1) {
         root.pickCountdown -= 1
       } else {
@@ -927,6 +976,11 @@ Item {
         if (!s) return
         if (s === "READY") {
           root.helperReady = true
+          if (!root.sessionKnownUnlocked()) {
+            root.clearQueuedInput()
+            root.stopClicker()
+            return
+          }
           if (root.pendingHelperCmd !== "") {
             var cmd = root.pendingHelperCmd
             root.pendingHelperCmd = ""
@@ -1126,12 +1180,12 @@ Item {
     enqueueWrite(JSON.stringify(out))
   }
 
+  onShellChanged: enforceLockGuard()
+
   Connections {
     target: root.shell
     function onSessionLockedChanged() {
-      if (root.config.stopOnLock && root.shell && root.shell.sessionLocked) {
-        root.stopClicker()
-      }
+      root.enforceLockGuard()
     }
   }
 
@@ -1159,6 +1213,7 @@ Item {
       helperChecked: helperChecked,
       helperAvailable: helperAvailable,
       helperError: helperError,
+      sessionUnlocked: sessionUnlocked,
       hotkeyCombo: hotkeyCombo,
       hotkeyStatus: hotkeyStatus,
       hotkeyDetail: hotkeyDetail,

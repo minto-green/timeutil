@@ -114,12 +114,25 @@ function findEntry(layoutConfig, pluginId) {
   return null
 }
 
+function isSessionKnownUnlocked(shellObj) {
+  return !!(shellObj && typeof shellObj === "object" && shellObj.sessionLocked === false)
+}
+
+function planInputRequest(shellObj, helperReady, helperRunning) {
+  if (!isSessionKnownUnlocked(shellObj)) {
+    return { allowed: false, action: "reject_and_clear" }
+  }
+  if (helperRunning && helperReady) {
+    return { allowed: true, action: "dispatch_now" }
+  }
+  return { allowed: true, action: "queue_until_ready" }
+}
+
 function config(entry) {
   var e = entry && typeof entry === "object" ? entry : ({})
   return {
     notify: e.notify !== undefined ? !!e.notify : true,
-    sound: e.sound !== undefined ? !!e.sound : true,
-    stopOnLock: e.stopOnLock !== undefined ? !!e.stopOnLock : true
+    sound: e.sound !== undefined ? !!e.sound : true
   }
 }
 

@@ -23,8 +23,7 @@
     "defaultSection": "center",
     "defaults": {
       "notify": true,
-      "sound": true,
-      "stopOnLock": true
+      "sound": true
     },
     "schema": [
       {
@@ -37,12 +36,6 @@
         "key": "sound",
         "type": "boolean",
         "label": "Chime sound when countdown or reminder fires",
-        "defaultValue": true
-      },
-      {
-        "key": "stopOnLock",
-        "type": "boolean",
-        "label": "Stop autoclicker automatically when session locks",
         "defaultValue": true
       }
     ]
